@@ -79,6 +79,22 @@ function parseKeyword(raw, details) {
 // Thoát ký tự đặc biệt trước khi đưa từ khóa vào $regex
 const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+// Tìm kiếm không phân biệt dấu tiếng Việt: "nguyen" khớp "Nguyễn".
+// Bỏ dấu từ khóa, thoát ký tự đặc biệt, rồi thay mỗi nguyên âm/d bằng lớp ký tự gồm mọi biến thể có dấu.
+const VI_CLASSES = {
+  a: "aàáảãạăằắẳẵặâầấẩẫậ",
+  e: "eèéẻẽẹêềếểễệ",
+  i: "iìíỉĩị",
+  o: "oòóỏõọôồốổỗộơờớởỡợ",
+  u: "uùúủũụưừứửữự",
+  y: "yỳýỷỹỵ",
+  d: "dđ",
+};
+const stripVietnamese = (s) =>
+  String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
+const keywordRegex = (keyword) =>
+  escapeRegex(stripVietnamese(keyword).toLowerCase()).replace(/[aeiouyd]/g, (ch) => `[${VI_CLASSES[ch]}]`);
+
 const pageMeta = (page, limit, totalItems) => ({ page, limit, totalItems, totalPages: Math.max(1, Math.ceil(totalItems / limit)) });
 
 // ---- Biểu diễn tài nguyên: CHỈ chọn trường được phép trả ra ----
@@ -127,6 +143,7 @@ module.exports = {
   parseSort,
   parseKeyword,
   escapeRegex,
+  keywordRegex,
   pageMeta,
   userView,
   roleView,

@@ -13,7 +13,7 @@ const {
   parsePaging,
   parseSort,
   parseKeyword,
-  escapeRegex,
+  keywordRegex,
   pageMeta,
   roleView,
   permissionView,
@@ -67,7 +67,7 @@ router.get("/", requirePermission("roles:read"), async (req, res) => {
 
   const filter = {};
   if (keyword) {
-    const re = { $regex: escapeRegex(keyword), $options: "i" };
+    const re = { $regex: keywordRegex(keyword), $options: "i" };
     filter.$or = [{ name: re }, { code: re }];
   }
   const [roles, totalItems] = await Promise.all([

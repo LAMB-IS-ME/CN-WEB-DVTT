@@ -17,7 +17,7 @@ const {
   parsePaging,
   parseSort,
   parseKeyword,
-  escapeRegex,
+  keywordRegex,
   pageMeta,
   userView,
   roleSummary,
@@ -45,7 +45,7 @@ router.get("/", requirePermission("users:read"), async (req, res) => {
   const filter = { status: q.status || { $ne: "deleted" } }; // không bao giờ trả user đã xóa
   if (q.roleId) filter.roles = q.roleId; // mảng chứa phần tử roleId
   if (keyword) {
-    const re = { $regex: escapeRegex(keyword), $options: "i" };
+    const re = { $regex: keywordRegex(keyword), $options: "i" };
     filter.$or = [{ fullName: re }, { email: re }];
   }
 
