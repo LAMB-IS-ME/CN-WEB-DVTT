@@ -75,8 +75,15 @@ const USERS = [
   { email: "gv.member@example.com", fullName: "GV kiểm tra - Member", roles: ["member"], gv: true },
 ];
 
+// --if-empty: chỉ seed khi CSDL chưa có dữ liệu (dùng trong Build Command của Render, không xóa dữ liệu đang có)
+const IF_EMPTY = process.argv.includes("--if-empty");
+
 (async () => {
   await mongoose.connect(process.env.MONGODB_URI);
+  if (IF_EMPTY && (await Permission.estimatedDocumentCount()) > 0) {
+    console.log("CSDL đã có dữ liệu, bỏ qua seed.");
+    return mongoose.disconnect();
+  }
   await Promise.all([Permission.deleteMany({}), Role.deleteMany({}), User.deleteMany({})]);
   await Promise.all([Permission.init(), Role.init(), User.init()]); // tạo unique index
 

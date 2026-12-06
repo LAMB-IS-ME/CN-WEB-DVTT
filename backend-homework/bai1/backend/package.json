@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "seed": "node seed.js"
+    "seed": "node seed.js",
+    "seed:if-empty": "node seed.js --if-empty"
   },
   "author": "Le Anh Minh - 202416561",
   "dependencies": {
