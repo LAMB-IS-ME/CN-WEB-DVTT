@@ -16,6 +16,9 @@ app.use(
     exposedHeaders: ["Location"],
   })
 );
+// Preflight từ origin KHÔNG nằm trong danh sách: trả 204 nhưng không kèm header CORS
+// (trình duyệt tự chặn), thay vì để lọt xuống route và nhận 401 khó hiểu.
+app.use((req, res, next) => (req.method === "OPTIONS" ? res.status(204).end() : next()));
 app.use(express.json({ limit: "100kb" }));
 
 // Routes
