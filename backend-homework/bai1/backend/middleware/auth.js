@@ -29,7 +29,6 @@ async function authenticate(req, res, next) {
 // Phân quyền: endpoint khai báo PERMISSION cần có, không so sánh tên role
 function requirePermission(...codes) {
   return (req, res, next) => {
-    console.log("[DEBUG-S17]", req.method, req.originalUrl, "| user:", req.user.email, "| need:", codes, "| req.permissions:", [...req.permissions]);
     const missing = codes.filter((c) => !req.permissions.has(c));
     if (missing.length) return fail(res, 403, "FORBIDDEN", `Bạn không có quyền thực hiện thao tác này (cần: ${missing.join(", ")}).`);
     next();
